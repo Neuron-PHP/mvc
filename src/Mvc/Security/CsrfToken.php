@@ -33,6 +33,36 @@ class CsrfToken
 	}
 
 	/**
+	 * The current request's token, for views (csrf_token(), csrf_field()).
+	 *
+	 * A token seeded into the registry (such as by a CMS controller) wins;
+	 * otherwise it is read from the session each time, so a token used up or
+	 * replaced during the request is never handed out again. Created on first
+	 * use rather than when the application starts, so the framework never
+	 * opens a PHP session before the application has configured it (cookie
+	 * name, lifetime, security flags). Empty in the CLI, and when output has
+	 * begun with no session open.
+	 *
+	 * @return string
+	 */
+	public static function current(): string
+	{
+		$token = \Neuron\Patterns\Registry::getInstance()->get( \Neuron\Core\Registry\RegistryKeys::AUTH_CSRF_TOKEN );
+
+		if( is_string( $token ) && $token !== '' )
+		{
+			return $token;
+		}
+
+		if( PHP_SAPI === 'cli' || ( session_status() !== PHP_SESSION_ACTIVE && headers_sent() ) )
+		{
+			return '';
+		}
+
+		return ( new self() )->getToken();
+	}
+
+	/**
 	 * Generate and store a new CSRF token.
 	 */
 	public function generate(): string

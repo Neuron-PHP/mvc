@@ -328,7 +328,7 @@ class ViewContext
 		// Auto-inject CSRF token from Registry
 		if( $this->_autoInjectCsrf )
 		{
-			$token = $this->_registry->get( 'Auth.CsrfToken' );
+			$token = $this->_registry->get( 'Auth.CsrfToken' ) ?: \Neuron\Mvc\Security\CsrfToken::current();
 			if( $token )
 			{
 				$data['CsrfToken'] = $token;
