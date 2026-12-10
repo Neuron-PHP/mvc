@@ -845,8 +845,8 @@ class Application extends Base implements IMvcApplication
 	 * Register framework-level CSRF protection.
 	 *
 	 * Registers the 'csrf' route filter so any route can opt in via
-	 * `filters: ['csrf']`, and seeds the current token into the registry so
-	 * the csrf_field() / csrf_token() view helpers work with no per-app wiring.
+	 * `filters: ['csrf']`. The csrf_field() / csrf_token() view helpers create
+	 * the token on first use (CsrfToken::current()), with no per-app wiring.
 	 *
 	 * Enabled by default; disable by setting `security.csrf` to false.
 	 *
@@ -868,12 +868,10 @@ class Application extends Base implements IMvcApplication
 			$csrfToken = new \Neuron\Mvc\Security\CsrfToken( new \Neuron\Core\System\RealSession() );
 			$this->_router->registerFilter( 'csrf', new \Neuron\Mvc\Security\CsrfFilter( $csrfToken ) );
 
-			// Seed the token for views. Avoid starting a session in CLI/test
-			// contexts or once output has begun.
-			if( PHP_SAPI !== 'cli' && !headers_sent() )
-			{
-				Registry::getInstance()->set( RegistryKeys::AUTH_CSRF_TOKEN, $csrfToken->getToken() );
-			}
+			// The token for views is created on first use (CsrfToken::current()),
+			// not here: this runs while the application is being built, and
+			// opening the session now would start it with PHP's defaults before
+			// the application has configured it (cookie name, lifetime).
 
 			Log::debug( 'CSRF protection configured' );
 		}

@@ -68,4 +68,27 @@ class CsrfTokenTest extends TestCase
 		$this->assertNotEquals( $first, $second );
 		$this->assertEquals( $second, $session->get( 'csrf_token' ) );
 	}
+
+	public function testCurrentReturnsASeededToken(): void
+	{
+		$registry = \Neuron\Patterns\Registry::getInstance();
+		$registry->set( \Neuron\Core\Registry\RegistryKeys::AUTH_CSRF_TOKEN, 'seeded-token' );
+
+		try
+		{
+			$this->assertSame( 'seeded-token', CsrfToken::current() );
+		}
+		finally
+		{
+			$registry->set( \Neuron\Core\Registry\RegistryKeys::AUTH_CSRF_TOKEN, null );
+		}
+	}
+
+	public function testCurrentOpensNoSessionFromTheCommandLine(): void
+	{
+		\Neuron\Patterns\Registry::getInstance()->set( \Neuron\Core\Registry\RegistryKeys::AUTH_CSRF_TOKEN, null );
+
+		$this->assertSame( '', CsrfToken::current() );
+		$this->assertNotSame( PHP_SESSION_ACTIVE, session_status() );
+	}
 }

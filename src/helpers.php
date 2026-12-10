@@ -7,21 +7,16 @@
  * so they coexist with the equivalent CMS helpers when both packages are loaded.
  */
 
-use Neuron\Core\Registry\RegistryKeys;
-use Neuron\Patterns\Registry;
-
 if( !function_exists( 'csrf_token' ) )
 {
 	/**
-	 * Get the current CSRF token seeded into the registry by the framework.
+	 * Get the current CSRF token, created on first use.
 	 *
 	 * @return string
 	 */
 	function csrf_token(): string
 	{
-		$token = Registry::getInstance()->get( RegistryKeys::AUTH_CSRF_TOKEN );
-
-		return is_string( $token ) ? $token : '';
+		return \Neuron\Mvc\Security\CsrfToken::current();
 	}
 }
 
